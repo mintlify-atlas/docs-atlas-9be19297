@@ -1,0 +1,52 @@
+{
+  "projectType": "general",
+  "projectName": "ZentPython",
+  "projectDescription": "A Python-based personal expense tracking application for managing small daily expenses with category-based organization",
+  "theme": "almond",
+  "primaryColor": "#10B981",
+  "lightColor": "#34D399",
+  "darkColor": "#059669",
+  "navigation": {
+    "groups": [
+      {
+        "group": "Get Started",
+        "pages": [
+          "introduction",
+          "installation",
+          "quickstart"
+        ]
+      },
+      {
+        "group": "User Guide",
+        "pages": [
+          "guides/user-management",
+          "guides/expense-tracking",
+          "guides/viewing-expenses"
+        ]
+      },
+      {
+        "group": "Reference",
+        "pages": [
+          "reference/functions",
+          "reference/data-structures"
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "User registration and authentication",
+    "Category-based expense tracking (food, transport, entertainment, other)",
+    "Per-user expense management",
+    "Expense summary and reporting by category",
+    "Interactive command-line interface"
+  ],
+  "publicApiSurface": [
+    "registrar_usuario()",
+    "iniciar_sesion()",
+    "agregar_gasto()",
+    "ver_gastos()",
+    "ver_total()",
+    "menu_principal()",
+    "menu_gastos()"
+  ]
+}
