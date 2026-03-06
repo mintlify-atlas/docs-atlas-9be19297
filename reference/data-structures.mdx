@@ -1,0 +1,367 @@
+---
+title: 'Data Structures'
+description: 'Global data structures and their organization in ZentPython'
+---
+
+## Overview
+
+ZentPython uses three global data structures to manage application state: user credentials, expense records organized by category, and the current active session.
+
+---
+
+## Global Variables
+
+### usuarios
+
+Stores all registered user credentials as a dictionary mapping usernames to passwords.
+
+**Type**: `dict[str, str]`
+
+**Structure**
+```python
+usuarios = {}
+```
+
+**Purpose**
+- Store username-password pairs for authentication
+- Validate login credentials
+- Check for duplicate usernames during registration
+
+**Example Data**
+```python
+usuarios = {
+    "john_doe": "mypassword123",
+    "jane_smith": "securepass456",
+    "bob_wilson": "bobpass789"
+}
+```
+
+**Operations**
+<AccordionGroup>
+  <Accordion title="Adding Users">
+    ```python
+    # In registrar_usuario() function
+    usuario = input("Ingrese su Usuario: ")
+    if usuario in usuarios:
+        print(f"El usuario '{usuario}' ya existe.")
+    else:
+        contrasena = input("Ingresa tu contraseña: ")
+        usuarios[usuario] = contrasena
+    ```
+  </Accordion>
+  
+  <Accordion title="Validating Credentials">
+    ```python
+    # In iniciar_sesion() function
+    if usuario in usuarios:
+        if usuarios[usuario] == contrasena:
+            usuario_actual = usuario
+            print(f"Bienvenido, {usuario}!")
+    ```
+  </Accordion>
+</AccordionGroup>
+
+**Notes**
+- Passwords are stored in plain text (not secure for production)
+- Dictionary is initialized empty at program start
+- Data is lost when program terminates (no persistence)
+
+---
+
+### gastos
+
+Stores all expense records organized by four predefined categories.
+
+**Type**: `dict[str, list[dict]]`
+
+**Structure**
+```python
+gastos = {
+    "comida": [],
+    "transporte": [],
+    "entretenimiento": [],
+    "otros": []
+}
+```
+
+**Purpose**
+- Organize expenses by category
+- Support multi-user expense tracking
+- Enable category-based and total expense reporting
+
+**Category Keys**
+- `"comida"` - Food and dining expenses
+- `"transporte"` - Transportation costs
+- `"entretenimiento"` - Entertainment and leisure
+- `"otros"` - Miscellaneous expenses
+
+**Expense Object Structure**
+
+Each expense in a category list is a dictionary with three fields:
+
+<ParamField path="monto" type="float" required>
+  The monetary amount of the expense
+</ParamField>
+
+<ParamField path="descripcion" type="string" required>
+  Text description of what the expense was for
+</ParamField>
+
+<ParamField path="usuario" type="string" required>
+  Username of the person who created this expense entry
+</ParamField>
+
+**Example Data**
+```python
+gastos = {
+    "comida": [
+        {
+            "monto": 25.50,
+            "descripcion": "Almuerzo en restaurante",
+            "usuario": "john_doe"
+        },
+        {
+            "monto": 15.00,
+            "descripcion": "Desayuno",
+            "usuario": "john_doe"
+        },
+        {
+            "monto": 30.00,
+            "descripcion": "Cena",
+            "usuario": "jane_smith"
+        }
+    ],
+    "transporte": [
+        {
+            "monto": 5.50,
+            "descripcion": "Bus al trabajo",
+            "usuario": "john_doe"
+        }
+    ],
+    "entretenimiento": [
+        {
+            "monto": 20.00,
+            "descripcion": "Cine",
+            "usuario": "jane_smith"
+        }
+    ],
+    "otros": []
+}
+```
+
+**Operations**
+<AccordionGroup>
+  <Accordion title="Adding Expense">
+    ```python
+    # In agregar_gasto() function
+    categoria = input("Ingrese la categoria del gasto: ")
+    if categoria in gastos:
+        monto = float(input("Cuanto Gastaste? $"))
+        descripcion = input("Descripcion del gasto: ")
+        
+        gastos[categoria].append({
+            "monto": monto,
+            "descripcion": descripcion,
+            "usuario": usuario_actual
+        })
+    ```
+  </Accordion>
+  
+  <Accordion title="Filtering by User">
+    ```python
+    # In ver_gastos() function
+    lista = [
+        gasto for gasto in gastos[categoria] 
+        if gasto["usuario"] == usuario_actual
+    ]
+    ```
+  </Accordion>
+  
+  <Accordion title="Calculating Totals">
+    ```python
+    # In ver_total() function
+    for categoria, lista in gastos.items():
+        total_categoria = sum(
+            gasto["monto"] for gasto in lista 
+            if gasto["usuario"] == usuario_actual
+        )
+    ```
+  </Accordion>
+</AccordionGroup>
+
+**Notes**
+- All users share the same `gastos` dictionary
+- Expenses are filtered by `usuario` field for display
+- Categories are fixed and cannot be added at runtime
+- Data is lost when program terminates (no persistence)
+
+---
+
+### usuario_actual
+
+Tracks the currently logged-in user's username.
+
+**Type**: `str`
+
+**Structure**
+```python
+usuario_actual = ""
+```
+
+**Purpose**
+- Identify the active user session
+- Associate new expenses with correct user
+- Filter expense views to show only current user's data
+- Control access to expense management features
+
+**States**
+- `""` (empty string) - No user logged in
+- `"username"` - User is logged in with their username
+
+**Example Usage**
+```python
+# Check if user is logged in
+if usuario_actual != "":
+    # User has active session, show expense menu
+    menu_gastos()
+
+# Set on login
+usuario_actual = usuario
+
+# Clear on logout
+usuario_actual = ""
+```
+
+**Operations**
+<AccordionGroup>
+  <Accordion title="Login (Set)">
+    ```python
+    # In iniciar_sesion() function
+    global usuario_actual
+    if usuario in usuarios:
+        if usuarios[usuario] == contrasena:
+            usuario_actual = usuario
+    ```
+  </Accordion>
+  
+  <Accordion title="Logout (Clear)">
+    ```python
+    # In main loop when user selects logout
+    elif opcion_gastos == "4":
+        print(f"Cerrando sesion de {usuario_actual}...")
+        usuario_actual = ""
+    ```
+  </Accordion>
+  
+  <Accordion title="Associate Expenses">
+    ```python
+    # In agregar_gasto() function
+    gastos[categoria].append({
+        "monto": monto,
+        "descripcion": descripcion,
+        "usuario": usuario_actual  # Links expense to current user
+    })
+    ```
+  </Accordion>
+</AccordionGroup>
+
+**Notes**
+- Declared as `global` in `iniciar_sesion()` to allow modification
+- Other functions read but don't modify this variable
+- Only one user can be logged in at a time
+
+---
+
+## Data Flow
+
+### User Registration Flow
+
+```mermaid
+graph LR
+    A[User Input] --> B[registrar_usuario]
+    B --> C[usuarios dict]
+    C --> D{Username exists?}
+    D -->|No| E[Add to usuarios]
+    D -->|Yes| F[Show error]
+```
+
+### Expense Creation Flow
+
+```mermaid
+graph LR
+    A[User Input] --> B[agregar_gasto]
+    C[usuario_actual] --> B
+    B --> D{Valid category?}
+    D -->|Yes| E[Create expense object]
+    E --> F[Append to gastos]
+    D -->|No| G[Show error]
+```
+
+### Expense Viewing Flow
+
+```mermaid
+graph LR
+    A[gastos dict] --> B[ver_gastos / ver_total]
+    C[usuario_actual] --> B
+    B --> D[Filter by usuario]
+    D --> E[Display results]
+```
+
+---
+
+## Multi-User Considerations
+
+<Card title="Shared Storage" icon="database">
+  All users share the same `gastos` dictionary. Expenses are distinguished by the `usuario` field within each expense object.
+</Card>
+
+<Card title="Data Isolation" icon="shield">
+  Users can only view their own expenses through filtering, but the underlying data structure contains all users' expenses.
+</Card>
+
+<Card title="Session Management" icon="user">
+  Only one user can be logged in at a time (single `usuario_actual` variable). Logging in as a different user requires the current user to log out first.
+</Card>
+
+---
+
+## Data Persistence
+
+<Warning>
+  All data structures are stored in memory only. When the program terminates, all user accounts and expense records are lost.
+</Warning>
+
+**Current Limitations**
+- No file or database storage
+- No data import/export capabilities
+- Data resets on each program execution
+
+**Example Full State**
+
+Here's what the complete global state might look like during program execution:
+
+```python
+# Registered users
+usuarios = {
+    "john_doe": "password123",
+    "jane_smith": "securepass"
+}
+
+# All expenses across all users
+gastos = {
+    "comida": [
+        {"monto": 25.50, "descripcion": "Almuerzo", "usuario": "john_doe"},
+        {"monto": 30.00, "descripcion": "Cena", "usuario": "jane_smith"}
+    ],
+    "transporte": [
+        {"monto": 5.50, "descripcion": "Bus", "usuario": "john_doe"}
+    ],
+    "entretenimiento": [],
+    "otros": [
+        {"monto": 15.00, "descripcion": "Varios", "usuario": "jane_smith"}
+    ]
+}
+
+# Currently logged in user
+usuario_actual = "john_doe"
+```

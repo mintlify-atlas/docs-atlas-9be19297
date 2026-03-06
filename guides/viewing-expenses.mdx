@@ -1,0 +1,390 @@
+---
+title: "Viewing Expenses"
+description: "Learn how to view and summarize your expenses in ZentPython"
+---
+
+ZentPython provides two methods for viewing your expense data: viewing expenses by individual category and viewing a comprehensive summary across all categories. Both functions automatically filter results to show only the logged-in user's expenses.
+
+## Viewing Expenses by Category
+
+The `ver_gastos()` function displays all expenses for a specific category belonging to the current user.
+
+### Function Signature
+
+```python
+def ver_gastos():
+    categoria = input("\nCategoria que desea ver? ").lower()
+    if categoria in gastos:
+        lista = [gasto for gasto in gastos[categoria] if gasto["usuario"] == usuario_actual]
+        if len(lista) == 0:
+            print(f"No hay gastos registrados en la categoria '{categoria}' para el usuario '{usuario_actual}'.")
+        else:
+            print(f"\n --- {categoria.upper()} ({usuario_actual}) ---")
+            for gasto in lista:
+                print(f"- ${gasto['monto']}: {gasto['descripcion']}")
+    else:
+        print("Categoria no valida. Por favor, elija una categoria existente.")
+```
+
+### How It Works
+
+<Steps>
+  <Step title="Access View Menu">
+    From the expense tracking menu, select option `2` to view expenses by category.
+  </Step>
+  
+  <Step title="Enter Category Name">
+    Provide the category name you want to view: `comida`, `transporte`, `entretenimiento`, or `otros`.
+  </Step>
+  
+  <Step title="Data Filtering">
+    The function uses a list comprehension to filter expenses belonging to the current user.
+  </Step>
+  
+  <Step title="Display Results">
+    Expenses are displayed in a formatted list showing the amount and description for each entry.
+  </Step>
+</Steps>
+
+### User-Specific Filtering
+
+The function implements per-user filtering using a list comprehension:
+
+```python
+lista = [gasto for gasto in gastos[categoria] if gasto["usuario"] == usuario_actual]
+```
+
+This ensures that:
+- You only see your own expenses
+- Other users' data remains private
+- Each user has an isolated view of their spending
+
+<Info>
+  The `.lower()` method is applied to the category input, providing case-insensitive matching for better user experience.
+</Info>
+
+### Example: Viewing Food Expenses
+
+```
+---- Menu de Gastos ----
+1. Agregar Gasto
+2. Ver Gastos por categoria
+3. Ver todos los Gastos
+4. Cerrar sesion
+Seleccione una opcion en el menu de gastos: 2
+
+Categoria que desea ver? comida
+
+ --- COMIDA (john_doe) ---
+- $25.5: Lunch at cafe
+- $12.0: Coffee
+- $45.0: Grocery shopping
+```
+
+### Example: Viewing Transportation Expenses
+
+```
+Categoria que desea ver? transporte
+
+ --- TRANSPORTE (john_doe) ---
+- $15.0: Uber to office
+- $30.0: Gas for car
+- $8.5: Subway fare
+```
+
+### Example: Empty Category
+
+```
+Categoria que desea ver? entretenimiento
+
+No hay gastos registrados en la categoria 'entretenimiento' para el usuario 'john_doe'.
+```
+
+### Example: Invalid Category
+
+```
+Categoria que desea ver? utilities
+
+Categoria no valida. Por favor, elija una categoria existente.
+```
+
+<Note>
+  The category header displays the category name in uppercase and includes your username for clarity.
+</Note>
+
+## Viewing Total Expenses
+
+The `ver_total()` function provides a comprehensive summary showing expenses across all categories with totals.
+
+### Function Signature
+
+```python
+def ver_total():
+    total_general = 0
+    print(f"\n --- Resumen de Gastos para {usuario_actual} ---")
+    for categoria, lista in gastos.items():
+        total_categoria = sum(gasto["monto"] for gasto in lista if gasto["usuario"] == usuario_actual)
+        total_general += total_categoria
+        print(f" {categoria}: ${total_categoria:.2f}")
+    print(f"\n Total General: ${total_general:.2f}")
+```
+
+### How It Works
+
+<Steps>
+  <Step title="Access Summary View">
+    From the expense tracking menu, select option `3` to view total expenses.
+  </Step>
+  
+  <Step title="Category Iteration">
+    The function iterates through all four expense categories using `gastos.items()`.
+  </Step>
+  
+  <Step title="Per-Category Calculation">
+    For each category, expenses belonging to the current user are summed using a generator expression.
+  </Step>
+  
+  <Step title="Running Total">
+    Each category total is added to `total_general` to calculate the overall spending.
+  </Step>
+  
+  <Step title="Formatted Display">
+    Results are displayed with two decimal places for precise currency formatting.
+  </Step>
+</Steps>
+
+### Category Total Calculation
+
+The function uses a generator expression with `sum()` to calculate per-category totals:
+
+```python
+total_categoria = sum(gasto["monto"] for gasto in lista if gasto["usuario"] == usuario_actual)
+```
+
+This approach:
+- Filters expenses by the current user
+- Extracts the `monto` (amount) field from each expense
+- Sums all amounts for that category
+- Returns `0` if no expenses exist for that category
+
+<Info>
+  The summary displays all four categories, even if some have zero expenses, providing a complete overview of spending patterns.
+</Info>
+
+### Example: Complete Expense Summary
+
+```
+---- Menu de Gastos ----
+1. Agregar Gasto
+2. Ver Gastos por categoria
+3. Ver todos los Gastos
+4. Cerrar sesion
+Seleccione una opcion en el menu de gastos: 3
+
+ --- Resumen de Gastos para john_doe ---
+ comida: $82.50
+ transporte: $53.50
+ entretenimiento: $45.00
+ otros: $12.99
+
+ Total General: $193.99
+```
+
+### Example: New User with No Expenses
+
+```
+ --- Resumen de Gastos para new_user ---
+ comida: $0.00
+ transporte: $0.00
+ entretenimiento: $0.00
+ otros: $0.00
+
+ Total General: $0.00
+```
+
+### Number Formatting
+
+The function uses Python's f-string formatting with the `.2f` specifier to ensure currency values display with exactly two decimal places:
+
+```python
+print(f" {categoria}: ${total_categoria:.2f}")
+print(f"\n Total General: ${total_general:.2f}")
+```
+
+<Tip>
+  The `.2f` format ensures consistent currency display, converting values like `82.5` to `82.50` for better readability.
+</Tip>
+
+## Data Privacy and User Filtering
+
+Both viewing functions implement user-specific filtering to maintain data privacy:
+
+### Category View Filtering
+
+```python
+lista = [gasto for gasto in gastos[categoria] if gasto["usuario"] == usuario_actual]
+```
+
+### Summary View Filtering
+
+```python
+total_categoria = sum(gasto["monto"] for gasto in lista if gasto["usuario"] == usuario_actual)
+```
+
+<Note>
+  The `usuario_actual` global variable is compared against the `usuario` field stored in each expense record, ensuring complete data isolation between users.
+</Note>
+
+### Multi-User Scenario
+
+Consider the following shared expense data:
+
+```python
+gastos = {
+    "comida": [
+        {"monto": 25.50, "descripcion": "Lunch", "usuario": "john_doe"},
+        {"monto": 30.00, "descripcion": "Dinner", "usuario": "jane_smith"},
+        {"monto": 12.00, "descripcion": "Coffee", "usuario": "john_doe"}
+    ]
+}
+```
+
+When `john_doe` views food expenses, they see:
+```
+ --- COMIDA (john_doe) ---
+- $25.5: Lunch
+- $12.0: Coffee
+```
+
+When `jane_smith` views food expenses, they see:
+```
+ --- COMIDA (jane_smith) ---
+- $30.0: Dinner
+```
+
+<Warning>
+  While the filtering mechanism works correctly, all expense data is stored in a shared global dictionary. This is acceptable for a single-session application but would require redesign for concurrent multi-user scenarios.
+</Warning>
+
+## Integration with Menu Flow
+
+Both viewing functions are integrated into the expense tracking menu:
+
+```python
+if opcion_gastos == "2":
+    ver_gastos()
+elif opcion_gastos == "3":
+    ver_total()
+```
+
+<Steps>
+  <Step title="Menu Display">
+    The expense tracking menu shows options 2 and 3 for viewing data.
+  </Step>
+  
+  <Step title="User Selection">
+    Option 2 displays expenses by category; option 3 shows the complete summary.
+  </Step>
+  
+  <Step title="Function Execution">
+    The appropriate viewing function executes based on user input.
+  </Step>
+  
+  <Step title="Return to Menu">
+    After displaying data, the user returns to the menu to perform additional operations.
+  </Step>
+</Steps>
+
+## Comparison: Category View vs. Total View
+
+<CardGroup cols={2}>
+  <Card title="Category View (ver_gastos)" icon="list">
+    - Shows detailed line items
+    - Displays descriptions for each expense
+    - Focuses on a single category
+    - Useful for reviewing specific spending areas
+    - No subtotals or grand totals
+  </Card>
+  <Card title="Total View (ver_total)" icon="chart-bar">
+    - Shows category summaries only
+    - Displays totals, not individual items
+    - Covers all four categories
+    - Useful for overall budget analysis
+    - Includes grand total across all categories
+  </Card>
+</CardGroup>
+
+## Use Cases
+
+### When to Use Category View
+
+- Reviewing specific expenses in detail
+- Verifying that an expense was recorded correctly
+- Understanding spending patterns within a category
+- Identifying the most frequent expense types
+
+### When to Use Total View
+
+- Getting a quick overview of overall spending
+- Comparing spending across different categories
+- Calculating total budget usage
+- Preparing summary reports or budget reviews
+
+<Tip>
+  Use the category view for detailed analysis and the total view for high-level budget monitoring. Both functions complement each other for comprehensive expense management.
+</Tip>
+
+## Error Handling and Edge Cases
+
+### Empty Results
+
+Both functions gracefully handle empty results:
+
+**Category View:**
+```python
+if len(lista) == 0:
+    print(f"No hay gastos registrados en la categoria '{categoria}' para el usuario '{usuario_actual}'.")
+```
+
+**Total View:**
+- Categories with no expenses show `$0.00`
+- The function doesn't fail even if all categories are empty
+
+### Invalid Input
+
+The category view validates input:
+
+```python
+if categoria in gastos:
+    # Display expenses
+else:
+    print("Categoria no valida. Por favor, elija una categoria existente.")
+```
+
+<Note>
+  The total view doesn't require user input for category selection, so it has no invalid input scenarios.
+</Note>
+
+## Best Practices
+
+<Tip>
+  **Tips for Effective Expense Review:**
+  - Use the category view to verify newly added expenses
+  - Check the total view regularly to monitor overall spending trends
+  - Compare category totals to identify your highest spending areas
+  - Review expenses after each session before logging out
+  - Use both views together for comprehensive financial awareness
+</Tip>
+
+## Potential Enhancements
+
+<Info>
+  **Improvement Opportunities:**
+  - Add date ranges to filter expenses by time period
+  - Include timestamps in expense records for chronological sorting
+  - Implement export functionality to save reports to files
+  - Add statistical analysis (averages, medians, trends)
+  - Create visual representations (charts, graphs)
+  - Support sorting options (by date, amount, description)
+  - Add search functionality to find specific expenses
+</Info>

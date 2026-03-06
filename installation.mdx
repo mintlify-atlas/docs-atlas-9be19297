@@ -1,0 +1,124 @@
+---
+title: Installation
+description: Install ZentPython and its dependencies to start tracking your expenses
+---
+
+## System Requirements
+
+Before installing ZentPython, ensure you have:
+
+- **Python 3.8 or higher** installed on your system
+- **pip** (Python package installer)
+- Basic command-line knowledge
+
+<Note>
+  To check your Python version, run `python --version` or `python3 --version` in your terminal.
+</Note>
+
+## Installation Steps
+
+<Steps>
+  <Step title="Download ZentPython">
+    Clone or download the ZentPython repository to your local machine.
+    
+    ```bash
+    # Example: If using git
+    git clone <repository-url>
+    cd zentpython
+    ```
+  </Step>
+  
+  <Step title="Install Dependencies">
+    ZentPython requires several Python packages listed in `requirements.txt`. Install them using pip:
+    
+    ```bash
+    pip install -r requirements.txt
+    ```
+    
+    This will install:
+    - **numpy** (2.4.2) - Numerical computing library
+    - **pandas** (3.0.1) - Data analysis and manipulation
+    - **python-dateutil** (2.9.0.post0) - Date utilities
+    - **tzdata** (2025.3) - Timezone data
+    
+    <Note>
+      You can also install packages individually:
+      ```bash
+      pip install numpy==2.4.2 pandas==3.0.1
+      ```
+    </Note>
+  </Step>
+  
+  <Step title="Verify Installation">
+    Verify that all dependencies are installed correctly:
+    
+    ```bash
+    python -c "import numpy, pandas; print('Dependencies installed successfully!')"
+    ```
+    
+    If you see the success message, you're ready to go!
+  </Step>
+  
+  <Step title="Locate the Main File">
+    The main application file is located at:
+    
+    ```
+    source/source/main.py
+    ```
+    
+    Make sure you can navigate to this file's directory before running the application.
+  </Step>
+</Steps>
+
+## Virtual Environment (Recommended)
+
+For better dependency management, it's recommended to use a virtual environment:
+
+```bash
+# Create virtual environment
+python -m venv venv
+
+# Activate it (Linux/Mac)
+source venv/bin/activate
+
+# Activate it (Windows)
+venv\Scripts\activate
+
+# Install dependencies
+pip install -r requirements.txt
+```
+
+<Warning>
+  Always activate your virtual environment before running ZentPython if you chose to use one.
+</Warning>
+
+## Troubleshooting
+
+### Permission Errors
+
+If you encounter permission errors during installation:
+
+```bash
+pip install --user -r requirements.txt
+```
+
+### Python Version Issues
+
+If `python` points to Python 2.x on your system, use `python3` instead:
+
+```bash
+python3 -m pip install -r requirements.txt
+```
+
+### Package Conflicts
+
+If you have conflicting package versions, try upgrading pip first:
+
+```bash
+pip install --upgrade pip
+pip install -r requirements.txt
+```
+
+## Next Steps
+
+Now that you have ZentPython installed, proceed to the [Quick Start Guide](/quickstart) to learn how to use the application.

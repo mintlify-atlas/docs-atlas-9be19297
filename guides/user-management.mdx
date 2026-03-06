@@ -1,0 +1,250 @@
+---
+title: "User Management"
+description: "Learn how to register users, authenticate, and manage user sessions in ZentPython"
+---
+
+ZentPython provides a simple user authentication system that allows multiple users to track their expenses independently. This guide covers user registration, login authentication, and session management.
+
+## User Data Structure
+
+The application maintains user data in a global dictionary and tracks the currently logged-in user:
+
+```python
+usuarios = {}
+usuario_actual = ""
+```
+
+- `usuarios`: Dictionary storing username-password pairs
+- `usuario_actual`: Global variable holding the current logged-in username
+
+## User Registration
+
+The `registrar_usuario()` function handles new user registration.
+
+### Function Signature
+
+```python
+def registrar_usuario():
+    print("\n---- Registrar Usuario ----")
+    usuario = input("Ingrese su Usuario: ")
+    if usuario in usuarios:
+        print(f"El usuario '{usuario}' ya existe. Por favor, elija otro.")
+    else:
+        contrasena = input("Ingresa tu contraseña: ")
+        nombre = input("Ingresa tu nombre: ")
+        usuarios[usuario] = contrasena
+        print(f"Usuario '{usuario}' registrado exitosamente.")
+```
+
+### Registration Process
+
+<Steps>
+  <Step title="Select Registration Option">
+    From the main menu, select option `1` to register a new user.
+  </Step>
+  
+  <Step title="Enter Username">
+    Provide a unique username. If the username already exists, you'll be prompted to choose another.
+  </Step>
+  
+  <Step title="Set Password">
+    Enter a password for your account.
+  </Step>
+  
+  <Step title="Provide Name">
+    Enter your display name (currently stored but not actively used in the application).
+  </Step>
+  
+  <Step title="Confirmation">
+    Upon successful registration, you'll receive a confirmation message.
+  </Step>
+</Steps>
+
+<Warning>
+  The application checks for duplicate usernames and prevents registration if the username already exists.
+</Warning>
+
+### Example Registration Flow
+
+```
+---- Registrar Usuario ----
+Ingrese su Usuario: john_doe
+Ingresa tu contraseña: mypassword123
+Ingresa tu nombre: John Doe
+Usuario 'john_doe' registrado exitosamente.
+```
+
+## User Login
+
+The `iniciar_sesion()` function authenticates users and establishes a session.
+
+### Function Signature
+
+```python
+def iniciar_sesion():
+    global usuario_actual
+    print("\n ---- Iniciar Sesion -----")
+    usuario = input("Ingrese su Usuario: ")
+    contrasena = input("Ingrese su contraseña: ")
+
+    if usuario in usuarios:
+        if usuarios[usuario] == contrasena:
+            usuario_actual = usuario
+            print(f"Bienvenido, {usuario}!")
+        else:
+            print("Contraseña incorrecta. Inténtalo de nuevo.")
+    else:
+        print("Usuario no encontrado. Por favor, regístrate primero.")
+```
+
+### Authentication Process
+
+<Steps>
+  <Step title="Select Login Option">
+    From the main menu, select option `2` to log in.
+  </Step>
+  
+  <Step title="Enter Credentials">
+    Provide your username and password.
+  </Step>
+  
+  <Step title="Authentication Check">
+    The system verifies your credentials against stored user data.
+  </Step>
+  
+  <Step title="Session Established">
+    On successful authentication, the `usuario_actual` global variable is set to your username, and you're granted access to the expense tracking menu.
+  </Step>
+</Steps>
+
+### Authentication Validation
+
+The login function performs two levels of validation:
+
+1. **Username Verification**: Checks if the username exists in the `usuarios` dictionary
+2. **Password Verification**: Validates that the provided password matches the stored password
+
+<Info>
+  The `usuario_actual` global variable is used throughout the application to associate expenses with the logged-in user.
+</Info>
+
+### Example Login Flow
+
+**Successful Login:**
+```
+ ---- Iniciar Sesion -----
+Ingrese su Usuario: john_doe
+Ingrese su contraseña: mypassword123
+Bienvenido, john_doe!
+```
+
+**Failed Login (Wrong Password):**
+```
+ ---- Iniciar Sesion -----
+Ingrese su Usuario: john_doe
+Ingrese su contraseña: wrongpassword
+Contraseña incorrecta. Inténtalo de nuevo.
+```
+
+**Failed Login (User Not Found):**
+```
+ ---- Iniciar Sesion -----
+Ingrese su Usuario: unknown_user
+Ingrese su contraseña: password123
+Usuario no encontrado. Por favor, regístrate primero.
+```
+
+## Session Management
+
+### Active Session
+
+Once logged in, the `usuario_actual` variable maintains your session state. This variable is used to:
+
+- Filter expenses to show only your data
+- Associate new expenses with your account
+- Display personalized expense summaries
+
+### Logout Process
+
+To end your session, select option `4` from the expense tracking menu:
+
+```python
+if opcion_gastos == "4":
+    print(f"Cerrando sesion de {usuario_actual}...")
+    usuario_actual = ""
+```
+
+<Steps>
+  <Step title="Select Logout Option">
+    From the expense tracking menu, select option `4`.
+  </Step>
+  
+  <Step title="Session Cleared">
+    The `usuario_actual` variable is reset to an empty string, ending your session.
+  </Step>
+  
+  <Step title="Return to Main Menu">
+    You're returned to the main menu where you can register, log in, or exit the application.
+  </Step>
+</Steps>
+
+### Example Logout Flow
+
+```
+---- Menu de Gastos ----
+1. Agregar Gasto
+2. Ver Gastos por categoria
+3. Ver todos los Gastos
+4. Cerrar sesion
+Seleccione una opcion en el menu de gastos: 4
+Cerrando sesion de john_doe...
+```
+
+## Menu Navigation
+
+### Main Menu
+
+The `menu_principal()` function displays available options before authentication:
+
+```python
+def menu_principal():
+    print("\n---- Menu Principal ----")
+    print("1. Registrar Usuario")
+    print("2. Iniciar Sesion")
+    print("3. Salir")
+```
+
+### Expense Tracking Menu
+
+After successful login, users access the `menu_gastos()` function:
+
+```python
+def menu_gastos():
+    print("\n---- Menu de Gastos ----")
+    print("1. Agregar Gasto")
+    print("2. Ver Gastos por categoria")
+    print("3. Ver todos los Gastos")
+    print("4. Cerrar sesion")
+```
+
+<Note>
+  The expense tracking menu is only accessible after successful authentication. If login fails, you remain at the main menu.
+</Note>
+
+## Security Considerations
+
+<Warning>
+  **Important Security Notes:**
+  - Passwords are stored in plain text in memory
+  - No password encryption or hashing is implemented
+  - This is a demonstration application and should not be used for production purposes
+  - Consider implementing proper password hashing (e.g., bcrypt) for real-world applications
+</Warning>
+
+## Best Practices
+
+<Tip>
+  - Always log out when finished to prevent unauthorized access to your expense data
+  - Choose unique usernames to avoid registration conflicts
+  - Remember your credentials as there's no password recovery mechanism
+</Tip>

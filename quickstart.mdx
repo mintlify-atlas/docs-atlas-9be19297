@@ -1,80 +1,226 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+title: Quick Start
+description: Get started with ZentPython and track your first expense in minutes
 ---
 
-## Get started in three steps
+## Running ZentPython
 
-Get your documentation site running locally and make your first customization.
+To start the application, navigate to the source directory and run:
 
-### Step 1: Set up your local environment
+```bash
+python source/source/main.py
+```
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
+You'll be greeted with the main menu:
+
+```
+---- Menu Principal ----
+1. Registrar Usuario
+2. Iniciar Sesion
+3. Salir
+```
+
+## Your First Session
+
+Let's walk through a complete workflow from registration to tracking your first expense.
+
+<Steps>
+  <Step title="Register a New User">
+    On first launch, you'll need to create an account.
     
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
+    1. Select option `1` (Registrar Usuario)
+    2. Enter your desired username
+    3. Create a password
+    4. Enter your name
     
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
-
-### Step 2: Deploy your changes
-
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
+    **Example interaction:**
+    ```
+    ---- Registrar Usuario ----
+    Ingrese su Usuario: juan
+    Ingresa tu contraseña: mypassword123
+    Ingresa tu nombre: Juan
+    Usuario 'juan' registrado exitosamente.
+    ```
     
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+    <Note>
+      If the username already exists, you'll be prompted to choose another one.
+    </Note>
+  </Step>
+  
+  <Step title="Log In">
+    After registration, log in with your credentials.
+    
+    1. Select option `2` (Iniciar Sesion)
+    2. Enter your username
+    3. Enter your password
+    
+    **Example interaction:**
+    ```
+    ---- Iniciar Sesion -----
+    Ingrese su Usuario: juan
+    Ingrese su contraseña: mypassword123
+    Bienvenido, juan!
+    ```
+    
+    Once logged in, you'll see the expense management menu:
+    
+    ```
+    ---- Menu de Gastos ----
+    1. Agregar Gasto
+    2. Ver Gastos por categoria
+    3. Ver todos los Gastos
+    4. Cerrar sesion
+    ```
+  </Step>
+  
+  <Step title="Add Your First Expense">
+    Now let's add an expense to track your spending.
+    
+    1. Select option `1` (Agregar Gasto)
+    2. Choose a category: `comida`, `transporte`, `entretenimiento`, or `otros`
+    3. Enter the amount spent
+    4. Add a description
+    
+    **Example interaction:**
+    ```
+    Categorias disponibles: comida, transporte, entretenimiento, otros
+    Ingrese la categoria del gasto: comida
+    Cuanto Gastaste? $45.50
+    Descripcion del gasto: Almuerzo en restaurante
+    Gasto de $45.5 agregado a la categoria 'comida'.
+    ```
+    
+    <Warning>
+      Make sure to enter a valid category name exactly as shown, or the expense won't be recorded.
+    </Warning>
+  </Step>
+  
+  <Step title="View Expenses by Category">
+    Check expenses in a specific category.
+    
+    1. Select option `2` (Ver Gastos por categoria)
+    2. Enter the category name
+    
+    **Example interaction:**
+    ```
+    Categoria que desea ver? comida
+    
+    --- COMIDA (juan) ---
+    - $45.5: Almuerzo en restaurante
+    ```
+    
+    This shows all expenses you've logged in the selected category.
+  </Step>
+  
+  <Step title="View Total Spending">
+    Get a complete summary of all your expenses.
+    
+    1. Select option `3` (Ver todos los Gastos)
+    
+    **Example output:**
+    ```
+    --- Resumen de Gastos para juan ---
+    comida: $45.50
+    transporte: $0.00
+    entretenimiento: $0.00
+    otros: $0.00
+    
+    Total General: $45.50
+    ```
+    
+    This breakdown helps you understand your spending patterns across all categories.
+  </Step>
+  
+  <Step title="Log Out">
+    When you're done, log out of your session.
+    
+    1. Select option `4` (Cerrar sesion)
+    
+    ```
+    Cerrando sesion de juan...
+    ```
+    
+    You'll return to the main menu where you can log in again, register another user, or exit.
+  </Step>
+</Steps>
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+## Understanding the Categories
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
-
-### Step 3: Go live
-
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
-
-## Next steps
-
-Now that you have your docs running, explore these key features:
+ZentPython organizes expenses into four predefined categories:
 
 <CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
+  <Card title="comida" icon="utensils">
+    Food and dining expenses - meals, groceries, snacks, coffee
+  </Card>
+  <Card title="transporte" icon="car">
+    Transportation costs - gas, public transit, parking, tolls
+  </Card>
+  <Card title="entretenimiento" icon="film">
+    Entertainment spending - movies, games, subscriptions, hobbies
+  </Card>
+  <Card title="otros" icon="ellipsis">
+    Miscellaneous expenses that don't fit other categories
+  </Card>
 </CardGroup>
 
+## Key Features in Action
+
+### Multi-User Support
+
+The application supports multiple users. Each user's expenses are tracked separately:
+
+```python
+# From main.py - User data structure
+usuarios = {}
+gastos = {
+    "comida": [],
+    "transporte": [],
+    "entretenimiento": [],
+    "otros": []
+}
+```
+
+When you view expenses, you'll only see your own entries.
+
+### Expense Tracking
+
+Each expense stores:
+- **monto**: The amount spent
+- **descripcion**: A description of what you bought
+- **usuario**: Your username (to keep expenses separate)
+
+```python
+# Example expense structure
+{
+    "monto": 45.50,
+    "descripcion": "Almuerzo en restaurante",
+    "usuario": "juan"
+}
+```
+
+## Tips for Effective Tracking
+
 <Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
+  **Best Practices:**
+  - Log expenses immediately after making them
+  - Use descriptive names for easy identification later
+  - Check your totals regularly to stay aware of spending patterns
+  - Be consistent with category selection
 </Note>
+
+## Data Persistence
+
+<Warning>
+  **Important:** ZentPython currently stores data in memory only. When you exit the application (option 3 from the main menu), all data is lost. Make sure to note down any important information before closing.
+</Warning>
+
+## Next Steps
+
+Now that you know the basics:
+
+- Start tracking your daily expenses
+- Review your spending patterns weekly
+- Use the category breakdown to identify where most of your money goes
+- Adjust your spending habits based on the insights
+
+Happy tracking!

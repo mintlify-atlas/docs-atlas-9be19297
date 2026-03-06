@@ -1,0 +1,292 @@
+---
+title: "Expense Tracking"
+description: "Learn how to add and categorize expenses in ZentPython"
+---
+
+ZentPython allows users to track their personal expenses across four predefined categories. Each expense is associated with the logged-in user, ensuring data privacy and isolation.
+
+## Expense Data Structure
+
+The application maintains expenses in a global dictionary organized by category:
+
+```python
+gastos = {
+    "comida": [],
+    "transporte": [],
+    "entretenimiento": [],
+    "otros": []
+}
+```
+
+Each category contains a list of expense objects with the following structure:
+
+```python
+{
+    "monto": float,           # The expense amount
+    "descripcion": str,       # Description of the expense
+    "usuario": str            # Username of the person who created it
+}
+```
+
+<Info>
+  All expenses are stored in memory during the application's runtime. Data is not persisted to disk, so expenses are lost when the program exits.
+</Info>
+
+## Expense Categories
+
+ZentPython supports four predefined expense categories:
+
+<CardGroup cols={2}>
+  <Card title="Comida" icon="utensils">
+    Food and dining expenses
+  </Card>
+  <Card title="Transporte" icon="car">
+    Transportation costs including gas, public transit, and ride-sharing
+  </Card>
+  <Card title="Entretenimiento" icon="film">
+    Entertainment expenses like movies, games, and leisure activities
+  </Card>
+  <Card title="Otros" icon="ellipsis">
+    Miscellaneous expenses that don't fit other categories
+  </Card>
+</CardGroup>
+
+<Warning>
+  Category names must be entered exactly as shown (lowercase) and cannot be customized or extended at runtime.
+</Warning>
+
+## Adding Expenses
+
+The `agregar_gasto()` function handles the creation of new expense entries.
+
+### Function Signature
+
+```python
+def agregar_gasto():
+    print("\nCategorias disponibles: comida, transporte, entretenimiento, otros")
+    categoria = input("Ingrese la categoria del gasto: ")
+
+    if categoria in gastos:
+        monto = float(input("Cuanto Gastaste? $"))
+        descripcion = input("Descripcion del gasto: ")
+
+        gastos[categoria].append({"monto": monto, "descripcion": descripcion, "usuario": usuario_actual})
+        print(f"Gasto de ${monto} agregado a la categoria '{categoria}'.")
+    else:
+        print("Categoria no valida. Por favor, elija una categoria existente.")
+```
+
+### Adding an Expense
+
+<Steps>
+  <Step title="Access Expense Menu">
+    After logging in, select option `1` from the expense tracking menu.
+  </Step>
+  
+  <Step title="Choose Category">
+    Enter one of the four available categories: `comida`, `transporte`, `entretenimiento`, or `otros`.
+  </Step>
+  
+  <Step title="Enter Amount">
+    Provide the expense amount as a numeric value (decimals are supported).
+  </Step>
+  
+  <Step title="Add Description">
+    Enter a brief description of the expense to help identify it later.
+  </Step>
+  
+  <Step title="Confirmation">
+    The expense is saved and associated with your user account. A confirmation message displays the amount and category.
+  </Step>
+</Steps>
+
+### Example: Adding a Food Expense
+
+```
+---- Menu de Gastos ----
+1. Agregar Gasto
+2. Ver Gastos por categoria
+3. Ver todos los Gastos
+4. Cerrar sesion
+Seleccione una opcion en el menu de gastos: 1
+
+Categorias disponibles: comida, transporte, entretenimiento, otros
+Ingrese la categoria del gasto: comida
+Cuanto Gastaste? $25.50
+Descripcion del gasto: Lunch at cafe
+Gasto de $25.5 agregado a la categoria 'comida'.
+```
+
+### Example: Adding a Transportation Expense
+
+```
+Categorias disponibles: comida, transporte, entretenimiento, otros
+Ingrese la categoria del gasto: transporte
+Cuanto Gastaste? $15.00
+Descripcion del gasto: Uber to office
+Gasto de $15.0 agregado a la categoria 'transporte'.
+```
+
+### Example: Adding an Entertainment Expense
+
+```
+Categorias disponibles: comida, transporte, entretenimiento, otros
+Ingrese la categoria del gasto: entretenimiento
+Cuanto Gastaste? $45.00
+Descripcion del gasto: Movie tickets for two
+Gasto de $45.0 agregado a la categoria 'entretenimiento'.
+```
+
+### Example: Adding a Miscellaneous Expense
+
+```
+Categorias disponibles: comida, transporte, entretenimiento, otros
+Ingrese la categoria del gasto: otros
+Cuanto Gastaste? $12.99
+Descripcion del gasto: Phone charger
+Gasto de $12.99 agregado a la categoria 'otros'.
+```
+
+## User Association
+
+Expenses are automatically linked to the currently logged-in user through the `usuario_actual` global variable:
+
+```python
+gastos[categoria].append({
+    "monto": monto,
+    "descripcion": descripcion,
+    "usuario": usuario_actual
+})
+```
+
+<Note>
+  The `usuario_actual` variable must be set (user must be logged in) before adding expenses. This ensures proper data isolation between users.
+</Note>
+
+### Multi-User Data Isolation
+
+Each expense record includes the username, allowing the application to:
+
+- Filter expenses by user when viewing data
+- Calculate per-user totals
+- Maintain separate expense histories for each user
+- Prevent users from seeing or modifying other users' expenses
+
+## Validation and Error Handling
+
+### Category Validation
+
+The function validates that the entered category exists:
+
+```python
+if categoria in gastos:
+    # Process expense
+else:
+    print("Categoria no valida. Por favor, elija una categoria existente.")
+```
+
+**Invalid Category Example:**
+```
+Categorias disponibles: comida, transporte, entretenimiento, otros
+Ingrese la categoria del gasto: shopping
+Categoria no valida. Por favor, elija una categoria existente.
+```
+
+<Warning>
+  Category names are case-sensitive. Entering "Comida" instead of "comida" will result in a validation error.
+</Warning>
+
+### Amount Input Validation
+
+The amount is converted to a float, which allows for decimal values:
+
+```python
+monto = float(input("Cuanto Gastaste? $"))
+```
+
+<Note>
+  If a non-numeric value is entered for the amount, Python will raise a `ValueError`. The current implementation does not catch this exception, so the program may terminate unexpectedly.
+</Note>
+
+### Potential Improvements
+
+<Tip>
+  **Enhancement Opportunities:**
+  - Add try-except blocks to handle invalid numeric inputs gracefully
+  - Implement case-insensitive category matching
+  - Add validation to prevent negative expense amounts
+  - Provide autocomplete or numbered menu options for categories
+  - Add timestamp information to track when expenses were created
+</Tip>
+
+## Data Storage Behavior
+
+### In-Memory Storage
+
+All expenses are stored in the `gastos` dictionary during runtime:
+
+```python
+gastos = {
+    "comida": [
+        {"monto": 25.50, "descripcion": "Lunch at cafe", "usuario": "john_doe"},
+        {"monto": 12.00, "descripcion": "Coffee", "usuario": "jane_smith"}
+    ],
+    "transporte": [
+        {"monto": 15.00, "descripcion": "Uber to office", "usuario": "john_doe"}
+    ],
+    "entretenimiento": [],
+    "otros": []
+}
+```
+
+<Warning>
+  **Data Persistence:**
+  - Expenses are stored only in memory (RAM)
+  - All data is lost when the application exits
+  - There is no database or file-based persistence
+  - Consider implementing JSON or database storage for production use
+</Warning>
+
+## Integration with Menu Flow
+
+The expense tracking function is integrated into the main application loop:
+
+```python
+if usuario_actual != "":
+    opcion_gastos = ""
+    while opcion_gastos != "4":
+        menu_gastos()
+        opcion_gastos = input("Seleccione una opcion en el menu de gastos: ")
+        
+        if opcion_gastos == "1":
+            agregar_gasto()
+```
+
+<Steps>
+  <Step title="Authentication Check">
+    The menu only appears if `usuario_actual` is not empty (user is logged in).
+  </Step>
+  
+  <Step title="Menu Loop">
+    The expense menu displays repeatedly until the user chooses to log out (option 4).
+  </Step>
+  
+  <Step title="Expense Addition">
+    Selecting option 1 calls `agregar_gasto()` to add a new expense.
+  </Step>
+  
+  <Step title="Return to Menu">
+    After adding an expense, the user returns to the expense menu to add more expenses or view their data.
+  </Step>
+</Steps>
+
+## Best Practices
+
+<Tip>
+  **Tips for Effective Expense Tracking:**
+  - Use descriptive expense descriptions for easier identification later
+  - Double-check the category before submitting to ensure proper organization
+  - Keep expense amounts accurate to two decimal places for precise tracking
+  - Review your expenses regularly using the viewing functions
+  - Be consistent with naming conventions in descriptions
+</Tip>

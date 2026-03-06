@@ -1,0 +1,371 @@
+---
+title: 'Functions Reference'
+description: 'Complete reference for all functions in ZentPython expense tracking application'
+---
+
+## Overview
+
+ZentPython provides seven core functions organized into three functional groups: user authentication, menu display, and expense management.
+
+---
+
+## User Authentication Functions
+
+Functions for managing user registration and login.
+
+### registrar_usuario()
+
+Registers a new user in the system by collecting username and password credentials.
+
+**Signature**
+```python
+def registrar_usuario()
+```
+
+**Parameters**
+- None (collects input interactively)
+
+**Returns**
+- None
+
+**Side Effects**
+- Modifies global `usuarios` dictionary by adding new username-password pair
+- Prints registration status messages to console
+
+**Behavior**
+- Prompts user for username, password, and name
+- Checks if username already exists in `usuarios` dictionary
+- If username is unique, adds it to `usuarios`
+- If username exists, displays error message
+
+**Example Usage**
+```python
+# Called from main loop when user selects option "1"
+if opcion == "1":
+    registrar_usuario()
+```
+
+**Example Interaction**
+```
+---- Registrar Usuario ----
+Ingrese su Usuario: john_doe
+Ingresa tu contraseña: mypassword123
+Ingresa tu nombre: John
+Usuario 'john_doe' registrado exitosamente.
+```
+
+---
+
+### iniciar_sesion()
+
+Authenticates an existing user and establishes an active session.
+
+**Signature**
+```python
+def iniciar_sesion()
+```
+
+**Parameters**
+- None (collects input interactively)
+
+**Returns**
+- None
+
+**Side Effects**
+- Modifies global `usuario_actual` variable on successful login
+- Sets `usuario_actual` to the logged-in username
+- Prints authentication status messages
+
+**Behavior**
+- Prompts for username and password
+- Validates credentials against `usuarios` dictionary
+- On success: sets `usuario_actual` and displays welcome message
+- On failure: displays appropriate error message (wrong password or user not found)
+
+**Example Usage**
+```python
+# Called from main loop when user selects option "2"
+elif opcion == "2":
+    iniciar_sesion()
+    
+    if usuario_actual != "":
+        # User successfully logged in, show expense menu
+        menu_gastos()
+```
+
+**Example Interaction**
+```
+---- Iniciar Sesion -----
+Ingrese su Usuario: john_doe
+Ingrese su contraseña: mypassword123
+Bienvenido, john_doe!
+```
+
+---
+
+## Menu Display Functions
+
+Functions that display menu options to users.
+
+### menu_principal()
+
+Displays the main application menu with authentication and exit options.
+
+**Signature**
+```python
+def menu_principal()
+```
+
+**Parameters**
+- None
+
+**Returns**
+- None
+
+**Side Effects**
+- Prints menu to console
+
+**Behavior**
+- Displays three options: Register User, Login, Exit
+- Does not handle user input (input handling is in main loop)
+
+**Example Usage**
+```python
+while opcion != "3":
+    menu_principal()
+    opcion = input("seleccione una opcion en el menu: ")
+```
+
+**Output**
+```
+---- Menu Principal ----
+1. Registrar Usuario
+2. Iniciar Sesion
+3. Salir
+```
+
+---
+
+### menu_gastos()
+
+Displays the expense management menu available after successful login.
+
+**Signature**
+```python
+def menu_gastos()
+```
+
+**Parameters**
+- None
+
+**Returns**
+- None
+
+**Side Effects**
+- Prints menu to console
+
+**Behavior**
+- Displays four options: Add Expense, View by Category, View All, Logout
+- Requires active user session (checked by caller)
+
+**Example Usage**
+```python
+if usuario_actual != "":
+    opcion_gastos = ""
+    while opcion_gastos != "4":
+        menu_gastos()
+        opcion_gastos = input("Seleccione una opcion en el menu de gastos: ")
+```
+
+**Output**
+```
+---- Menu de Gastos ----
+1. Agregar Gasto
+2. Ver Gastos por categoria
+3. Ver todos los Gastos
+4. Cerrar sesion
+```
+
+---
+
+## Expense Management Functions
+
+Functions for creating and viewing expense records.
+
+### agregar_gasto()
+
+Creates a new expense entry in the specified category for the current user.
+
+**Signature**
+```python
+def agregar_gasto()
+```
+
+**Parameters**
+- None (collects input interactively)
+
+**Returns**
+- None
+
+**Side Effects**
+- Modifies global `gastos` dictionary by appending new expense object
+- Reads global `usuario_actual` to associate expense with user
+- Prints status messages to console
+
+**Behavior**
+- Displays available categories (comida, transporte, entretenimiento, otros)
+- Prompts for category, amount, and description
+- Validates category exists in `gastos` dictionary
+- Creates expense object with `monto`, `descripcion`, and `usuario` fields
+- Appends expense to the appropriate category list
+
+**Example Usage**
+```python
+if opcion_gastos == "1":
+    agregar_gasto()
+```
+
+**Example Interaction**
+```
+Categorias disponibles: comida, transporte, entretenimiento, otros
+Ingrese la categoria del gasto: comida
+Cuanto Gastaste? $25.50
+Descripcion del gasto: Almuerzo en restaurante
+Gasto de $25.5 agregado a la categoria 'comida'.
+```
+
+**Data Structure Created**
+```python
+{
+    "monto": 25.50,
+    "descripcion": "Almuerzo en restaurante",
+    "usuario": "john_doe"
+}
+```
+
+---
+
+### ver_gastos()
+
+Displays all expenses for the current user in a specific category.
+
+**Signature**
+```python
+def ver_gastos()
+```
+
+**Parameters**
+- None (collects input interactively)
+
+**Returns**
+- None
+
+**Side Effects**
+- Reads global `gastos` dictionary
+- Reads global `usuario_actual` to filter expenses
+- Prints expense list to console
+
+**Behavior**
+- Prompts for category name
+- Validates category exists
+- Filters expenses to show only those belonging to `usuario_actual`
+- Displays formatted list of expenses or "no expenses" message
+
+**Example Usage**
+```python
+elif opcion_gastos == "2":
+    ver_gastos()
+```
+
+**Example Interaction**
+```
+Categoria que desea ver? comida
+
+ --- COMIDA (john_doe) ---
+- $25.5: Almuerzo en restaurante
+- $15.0: Desayuno
+- $40.0: Cena familiar
+```
+
+**Implementation Detail**
+```python
+# Filters expenses using list comprehension
+lista = [gasto for gasto in gastos[categoria] if gasto["usuario"] == usuario_actual]
+```
+
+---
+
+### ver_total()
+
+Displays a summary of total expenses by category and overall total for the current user.
+
+**Signature**
+```python
+def ver_total()
+```
+
+**Parameters**
+- None
+
+**Returns**
+- None
+
+**Side Effects**
+- Reads global `gastos` dictionary
+- Reads global `usuario_actual` to filter expenses
+- Prints expense summary to console
+
+**Behavior**
+- Iterates through all categories in `gastos` dictionary
+- Calculates sum of expenses for current user in each category
+- Displays category totals with 2 decimal precision
+- Calculates and displays overall total
+
+**Example Usage**
+```python
+elif opcion_gastos == "3":
+    ver_total()
+```
+
+**Example Interaction**
+```
+ --- Resumen de Gastos para john_doe ---
+ comida: $80.50
+ transporte: $45.00
+ entretenimiento: $30.00
+ otros: $15.25
+
+ Total General: $170.75
+```
+
+**Implementation Detail**
+```python
+# Calculates total per category using sum() with generator expression
+total_categoria = sum(gasto["monto"] for gasto in lista if gasto["usuario"] == usuario_actual)
+```
+
+---
+
+## Function Dependencies
+
+<AccordionGroup>
+  <Accordion title="Global Variable Dependencies">
+    - **usuarios**: Used by `registrar_usuario()` and `iniciar_sesion()`
+    - **usuario_actual**: Modified by `iniciar_sesion()`, read by `agregar_gasto()`, `ver_gastos()`, and `ver_total()`
+    - **gastos**: Modified by `agregar_gasto()`, read by `ver_gastos()` and `ver_total()`
+  </Accordion>
+  
+  <Accordion title="Call Hierarchy">
+    ```
+    Main Loop
+    ├── menu_principal()
+    ├── registrar_usuario()
+    └── iniciar_sesion()
+        └── Expense Management Loop
+            ├── menu_gastos()
+            ├── agregar_gasto()
+            ├── ver_gastos()
+            └── ver_total()
+    ```
+  </Accordion>
+</AccordionGroup>
